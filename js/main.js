@@ -9,9 +9,7 @@ const routes = {
   "tidslinje": () => import("./pages/timeline.js"),
   "tictactoe": () => import("./pages/tictactoe.js"),
   "kabal": () => import("./pages/solitaire.js"),
-  "billedlotto": () => import("./pages/lotto.js"),
-  "puslespill": () => import("./pages/puzzle.js"),
-  "quiz": () => import("./pages/quiz.js"),
+  // Kommer snart (ikke ruter ennå): billedlotto, puslespill, quiz. Fjern fra SOON i home.js og index.html når de åpnes.
   "album": () => import("./pages/album.js"),
   "admin": () => import("./pages/admin.js"),
 };

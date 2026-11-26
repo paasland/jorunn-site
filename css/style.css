@@ -61,6 +61,15 @@ main { max-width: 900px; margin: 0 auto; padding: 16px; }
 .muted { color: var(--muted); }
 
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+/* "Kommer snart": diagonalt bånd over kortet, ikke klikkbart */
+.soon { pointer-events: none; cursor: default; opacity: .6; }
+.grid.menu a.soon { position: relative; overflow: hidden; }
+.grid.menu a.soon::after {
+  content: attr(data-banner); position: absolute; left: -20%; right: -20%; top: 50%;
+  transform: translateY(-50%) rotate(-8deg); padding: 6px 0; background: #c0392b; color: #fff;
+  font-size: .85rem; font-weight: bold; letter-spacing: .06em; text-transform: uppercase;
+  box-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
 .grid.menu a { display: block; padding: 20px 12px; text-align: center; text-decoration: none; color: var(--ink); }
 img.photo { width: 100%; display: block; border-radius: 10px; background: var(--line); aspect-ratio: 1; object-fit: cover; }
 img.photo.free { aspect-ratio: auto; object-fit: contain; }

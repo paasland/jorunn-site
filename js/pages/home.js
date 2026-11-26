@@ -10,10 +10,19 @@ const MENU = [
   ["#/quiz", "❓ Quiz"],
 ];
 
+const SOON = new Set(["#/billedlotto", "#/puslespill", "#/quiz"]);
+
 export async function render(el) {
   el.innerHTML = `<h1>Velkommen, Jorunn</h1><div id="daily"></div><div class="grid menu" id="menu"></div>`;
   el.querySelector("#menu").append(...MENU.map(([href, label]) => {
     const a = Object.assign(document.createElement("a"), { href, textContent: label, className: "card" });
+    if (SOON.has(href)) {
+      a.classList.add("soon");
+      a.removeAttribute("href");
+      a.setAttribute("aria-disabled", "true");
+      a.tabIndex = -1;
+      a.dataset.banner = "Kommer snart";
+    }
     return a;
   }));
 
