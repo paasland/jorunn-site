@@ -70,8 +70,7 @@
 
     watchAuth(() => {
       if (!state.user) return loginView();
-      if (!state.approved) return denied("Kontoen er ikke godkjent.");
-      if (!state.admin) return denied("Du har ikke admin-tilgang.");
+      if (!state.approved) return denied("Kontoen er ikke godkjent (ingen tilgang).");
       panel();
     });
   </script>
