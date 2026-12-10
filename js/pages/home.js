@@ -1,4 +1,5 @@
 import { albumImages, photoEl } from "../images.js";
+import { getFeatures } from "../features.js";
 
 const MENU = [
   ["#/tidslinje", "📜 Tidslinje"],
@@ -13,10 +14,11 @@ const MENU = [
 const SOON = new Set(["#/billedlotto", "#/puslespill", "#/quiz"]);
 
 export async function render(el) {
+  const flags = await getFeatures();
   el.innerHTML = `<h1>Velkommen, Jorunn</h1><div id="daily"></div><div class="grid menu" id="menu"></div>`;
   el.querySelector("#menu").append(...MENU.map(([href, label]) => {
     const a = Object.assign(document.createElement("a"), { href, textContent: label, className: "card" });
-    if (SOON.has(href)) {
+    if (SOON.has(href) && flags[href.slice(2)] !== true) {
       a.classList.add("soon");
       a.removeAttribute("href");
       a.setAttribute("aria-disabled", "true");

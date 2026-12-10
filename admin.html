@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Jorunn – Admin</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body>
+  <main id="app"></main>
+  <script type="module">
+    import { watchAuth, login, logout, state } from "./js/auth.js";
+    import { FEATURES, getFeatures, setFeatures } from "./js/features.js";
+
+    const app = document.getElementById("app");
+
+    function loginView() {
+      app.innerHTML = `
+        <div class="card center">
+          <h1>Admin</h1>
+          <form id="f">
+            <input id="id" placeholder="Brukernavn eller e-post" autocomplete="username" autocapitalize="none" required>
+            <input id="pw" type="password" placeholder="Passord" autocomplete="current-password" required>
+            <button type="submit">Logg inn</button>
+            <div class="error" id="err"></div>
+          </form>
+        </div>`;
+      app.querySelector("#f").onsubmit = async (e) => {
+        e.preventDefault();
+        try { await login(app.querySelector("#id").value, app.querySelector("#pw").value); }
+        catch { app.querySelector("#err").textContent = "Feil brukernavn eller passord."; }
+      };
+    }
+
+    function denied(text) {
+      app.innerHTML = `<div class="card center"><h1>Admin</h1><p>${text}</p>
+        <button id="out" type="button">Logg ut</button></div>`;
+      app.querySelector("#out").onclick = logout;
+    }
+
+    async function panel() {
+      app.innerHTML = `<div class="card center"><h1>Faner</h1><p class="muted">Laster…</p></div>`;
+      const flags = await getFeatures();
+      app.innerHTML = `
+        <div class="card center">
+          <h1>Faner</h1>
+          <p class="muted">Huk av for å åpne en fane. Ikke avhuket = «Kommer snart».</p>
+          <div id="list" style="text-align:left;margin:12px 0"></div>
+          <div class="muted" id="status"></div>
+          <p><a href="index.html">← Til forsiden</a> · <a href="#" id="out">Logg ut</a></p>
+        </div>`;
+      const list = app.querySelector("#list");
+      const status = app.querySelector("#status");
+      for (const [key, label] of FEATURES) {
+        const row = document.createElement("label");
+        row.style.cssText = "display:flex;gap:10px;align-items:center;padding:8px 0;font-size:1.1em";
+        row.innerHTML = `<input type="checkbox" style="width:auto"> <span>${label}</span>`;
+        const cb = row.querySelector("input");
+        cb.checked = flags[key] === true;
+        cb.onchange = async () => {
+          status.textContent = "Lagrer…";
+          try { await setFeatures({ [key]: cb.checked }); status.textContent = `${label}: ${cb.checked ? "åpen" : "kommer snart"} ✓`; }
+          catch (e) { cb.checked = !cb.checked; status.textContent = "Kunne ikke lagre: " + (e.code || e.message); }
+        };
+        list.append(row);
+      }
+      app.querySelector("#out").onclick = (e) => { e.preventDefault(); logout(); };
+    }
+
+    watchAuth(() => {
+      if (!state.user) return loginView();
+      if (!state.approved) return denied("Kontoen er ikke godkjent.");
+      if (!state.admin) return denied("Du har ikke admin-tilgang.");
+      panel();
+    });
+  </script>
+</body>
+</html>

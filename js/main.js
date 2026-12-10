@@ -30,6 +30,18 @@ async function updateAdminBadge() {
   } catch (e) { console.warn(e); }
 }
 
+// Faner som admin har åpnet (admin.html) mister "kommer snart"-merket.
+async function applyFeatures() {
+  const { getFeatures } = await import("./features.js");
+  const flags = await getFeatures();
+  document.querySelectorAll("#nav a[data-feature]").forEach((a) => {
+    const on = flags[a.dataset.feature] === true;
+    a.classList.toggle("soon", !on);
+    if (on) { a.href = `#/${a.dataset.feature}`; a.removeAttribute("aria-disabled"); a.removeAttribute("tabindex"); a.removeAttribute("title"); }
+    else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; a.title = "Kommer snart"; }
+  });
+}
+
 let cleanup = null;
 
 function msg(text) {
@@ -96,6 +108,7 @@ async function route() {
   if (!state.approved) return pendingView();
   topbar.hidden = false;
   updateAdminBadge();
+  await applyFeatures();
   const name = location.hash.replace(/^#\/?/, "");
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.hash === `#/${name}`));
   setMenu(false);

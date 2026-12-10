@@ -28,6 +28,7 @@ service cloud.firestore {
     // Innhold: kun godkjente brukere leser, kun admin skriver (admin-skript omgår reglene).
     match /images/{id}      { allow read: if isApproved(); allow write: if isAdmin(); }
     match /imagesFull/{id}  { allow read: if isApproved(); allow write: if isAdmin(); }
+    match /settings/{id}    { allow read: if isApproved(); allow write: if isAdmin(); }
     match /timeline/{id}    { allow read: if isApproved(); allow write: if isAdmin(); }
   }
 }
