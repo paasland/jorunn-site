@@ -1,4 +1,5 @@
 import { timeline, photoEl } from "../images.js";
+import { submitScore, scoreboard } from "../scores.js";
 
 const shuffle = (a) => {
   for (let i = a.length - 1; i > 0; i--) {
@@ -17,6 +18,8 @@ export async function render(el) {
 
   const box = Object.assign(document.createElement("div"), { className: "card" });
   el.append(box);
+  const hs = scoreboard(el, { dir: "desc", unit: " poeng" });
+  hs.show("quiz");
   const questions = shuffle(items.slice()).slice(0, 10);
   let i = 0, score = 0;
 
@@ -26,6 +29,7 @@ export async function render(el) {
       const b = Object.assign(document.createElement("button"), { textContent: "Spill igjen" });
       b.onclick = () => { shuffle(questions); i = 0; score = 0; next(); };
       box.append(b);
+      if (questions.length === 10) submitScore("quiz", score, "desc").then(() => hs.refresh());
       return;
     }
     const q = questions[i];

@@ -1,4 +1,5 @@
 import { imagesByTag, gameImages, thumbUrl } from "../images.js";
+import { submitScore, scoreboard } from "../scores.js";
 
 const SUITS = ["♠", "♥", "♦", "♣"];
 const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
@@ -19,6 +20,9 @@ export async function render(el) {
   const newBtn = Object.assign(document.createElement("button"), { textContent: "Nytt spill" });
   controls.append(undoBtn, newBtn);
   el.append(status, boardEl, controls);
+  const hs = scoreboard(el, { fmt: (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, unit: " min" });
+  hs.show("kabal");
+  let startedAt = Date.now(), reported = false;
 
   // Kortbilder som CSS-variabler, så samme data-URL ikke gjentas i hvert kort.
   const urls = await Promise.all(imgs.map((i) => thumbUrl(i.id)));
@@ -41,6 +45,7 @@ export async function render(el) {
       return pile;
     });
     stock = deck; waste = []; found = [[], [], [], []]; sel = null; undo = [];
+    startedAt = Date.now(); reported = false;
     draw();
   }
 
@@ -238,6 +243,10 @@ export async function render(el) {
 
     const won = found.every((p) => p.length === 13);
     status.textContent = won ? "Gratulerer, du klarte det! 🎉" : "";
+    if (won && !reported) {
+      reported = true;
+      submitScore("kabal", Math.round((Date.now() - startedAt) / 1000), "asc").then(() => hs.refresh());
+    }
   }
 
   undoBtn.onclick = () => {

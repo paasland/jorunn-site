@@ -1,4 +1,5 @@
 import { confetti } from "../confetti.js";
+import { submitScore, scoreboard } from "../scores.js";
 import { gameImages, thumbUrl, fullUrl } from "../images.js";
 
 // Skyv-puslespill: trykk en brikke ved siden av det tomme feltet.
@@ -23,6 +24,7 @@ export async function render(el) {
   };
   controls.append(dim, peek, again);
   el.append(status, wrap, controls);
+  const hs = scoreboard(el, { unit: " trekk" });
 
   async function start() {
     const n = +dim.value;
@@ -43,6 +45,7 @@ export async function render(el) {
     board.style.setProperty("--n", n);
     prev.style.backgroundImage = `url("${url}")`;
     status.textContent = "Trekk: 0";
+    hs.show(`puslespill-${n}`);
 
     function draw() {
       board.replaceChildren(...tiles.map((v, pos) => {
@@ -55,7 +58,7 @@ export async function render(el) {
           if (done || !nb(empty).includes(pos)) return;
           [tiles[empty], tiles[pos]] = [tiles[pos], tiles[empty]];
           empty = pos; moves++;
-          if (tiles.every((x, i) => x === i)) { done = true; status.textContent = `Ferdig på ${moves} trekk! 🎉`; confetti(); }
+          if (tiles.every((x, i) => x === i)) { done = true; status.textContent = `Ferdig på ${moves} trekk! 🎉`; confetti(); submitScore(`puslespill-${n}`, moves, "asc").then(() => hs.refresh()); }
           else status.textContent = `Trekk: ${moves}`;
           draw();
         };

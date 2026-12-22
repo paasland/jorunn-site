@@ -1,5 +1,6 @@
 import { imagesByTag, gameImages, thumbUrl } from "../images.js";
 import { confetti } from "../confetti.js";
+import { submitScore, scoreboard } from "../scores.js";
 
 const CHEERS = [
   "Fantastisk! Hukommelsen din er skarpere enn en nyslipt ostehøvel! 🧀",
@@ -32,6 +33,8 @@ export async function render(el) {
   const again = Object.assign(document.createElement("button"), { textContent: "Nytt spill" });
   controls.append(size, again);
   el.append(status, grid, controls);
+  const hs = scoreboard(el, { unit: " trekk" });
+  const boardId = () => `billedlotto-${Math.min(+size.value, imgs.length)}`;
 
   let timer;
   async function start() {
@@ -42,6 +45,7 @@ export async function render(el) {
     const cards = shuffle(urls.flatMap((u, k) => [{ k, u }, { k, u }]));
     let first = null, lock = false, moves = 0, found = 0;
     status.textContent = "Trekk: 0";
+    hs.show(boardId());
     grid.replaceChildren(...cards.map((c) => {
       const b = Object.assign(document.createElement("button"), { className: "mcard" });
       b.setAttribute("aria-label", "Kort");
@@ -59,6 +63,8 @@ export async function render(el) {
             const cheer = CHEERS[Math.floor(Math.random() * CHEERS.length)];
             status.textContent = `Ferdig på ${moves} trekk! ${cheer}`;
             confetti();
+            const id = boardId();
+            submitScore(id, moves, "asc").then(() => id === boardId() && hs.refresh());
           }
         } else {
           lock = true;

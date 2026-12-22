@@ -1,4 +1,5 @@
 import { confetti } from "../confetti.js";
+import { submitScore, scoreboard } from "../scores.js";
 import { imagesByTag, thumbUrl } from "../images.js";
 
 // Variant: hver spiller har tre brikker. Når alle tre er lagt ut, flytter man en av sine
@@ -86,6 +87,9 @@ export async function render(el) {
   };
   controls.append(level, again);
   el.append(status, boardEl, controls, help);
+  const hs = scoreboard(el, { dir: "desc", unit: " seiere" });
+  const boardId = () => `tictactoe-${level.value}`;
+  level.onchange = () => hs.show(boardId());
 
   let board, over, busy, selected, faces, timer;
 
@@ -98,6 +102,7 @@ export async function render(el) {
     faces = { X: await thumbUrl(me.id), O: await thumbUrl(opp.id) };
     prompt();
     draw();
+    hs.show(boardId());
   };
 
   function prompt() {
@@ -161,7 +166,7 @@ export async function render(el) {
     over = true;
     status.textContent = w.who === "X" ? "Du vant! 🎉" : "Datamaskinen vant";
     draw(w);
-    if (w.who === "X") { confetti({ count: 260 }); setTimeout(() => confetti({ count: 160 }), 700); }
+    if (w.who === "X") { submitScore(boardId(), 1, "desc", "add").then(() => hs.refresh()); confetti({ count: 260 }); setTimeout(() => confetti({ count: 160 }), 700); }
     return true;
   }
 

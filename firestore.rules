@@ -30,5 +30,16 @@ service cloud.firestore {
     match /imagesFull/{id}  { allow read: if isApproved(); allow write: if isAdmin(); }
     match /settings/{id}    { allow read, write: if isApproved(); }
     match /timeline/{id}    { allow read: if isApproved(); allow write: if isAdmin(); }
+
+    // High-score: godkjente leser alle; hver bruker skriver bare sitt eget resultat per liste.
+    match /scores/{id} {
+      allow read: if isApproved();
+      allow create, update: if isApproved()
+        && request.resource.data.keys().hasOnly(['board', 'uid', 'name', 'value', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.board + '__' + request.auth.uid
+        && request.resource.data.value is number
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+    }
   }
 }
