@@ -31,15 +31,18 @@ service cloud.firestore {
     match /settings/{id}    { allow read, write: if isApproved(); }
     match /timeline/{id}    { allow read: if isApproved(); allow write: if isAdmin(); }
 
-    // High-score: godkjente leser alle; hver bruker skriver bare sitt eget resultat per liste.
+    // High-score: godkjente leser alle og legger til sine egne runder; bare admin kan slette.
     match /scores/{id} {
       allow read: if isApproved();
-      allow create, update: if isApproved()
-        && request.resource.data.keys().hasOnly(['board', 'uid', 'name', 'value', 'updatedAt'])
+      allow create: if isApproved()
+        && request.resource.data.keys().hasOnly(['board', 'uid', 'name', 'moves', 'secs', 'at'])
         && request.resource.data.uid == request.auth.uid
-        && id == request.resource.data.board + '__' + request.auth.uid
-        && request.resource.data.value is number
+        && request.resource.data.board is string
+        && request.resource.data.moves is number
+        && request.resource.data.secs is number
+        && request.resource.data.at == request.time
         && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow delete: if isAdmin();
     }
   }
 }

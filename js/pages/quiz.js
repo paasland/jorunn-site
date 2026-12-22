@@ -18,18 +18,18 @@ export async function render(el) {
 
   const box = Object.assign(document.createElement("div"), { className: "card" });
   el.append(box);
-  const hs = scoreboard(el, { dir: "desc", unit: " poeng" });
+  const hs = scoreboard(el, { sort: "score", movesLabel: "Riktige" });
   hs.show("quiz");
   const questions = shuffle(items.slice()).slice(0, 10);
-  let i = 0, score = 0;
+  let i = 0, score = 0, t0 = Date.now();
 
   function next() {
     if (i >= questions.length) {
       box.replaceChildren(Object.assign(document.createElement("h2"), { textContent: `Du fikk ${score} av ${questions.length}!` }));
       const b = Object.assign(document.createElement("button"), { textContent: "Spill igjen" });
-      b.onclick = () => { shuffle(questions); i = 0; score = 0; next(); };
+      b.onclick = () => { shuffle(questions); i = 0; score = 0; t0 = Date.now(); next(); };
       box.append(b);
-      if (questions.length === 10) submitScore("quiz", score, "desc").then(() => hs.refresh());
+      if (questions.length === 10) submitScore("quiz", score, Math.round((Date.now() - t0) / 1000), "score").then(() => hs.refresh());
       return;
     }
     const q = questions[i];

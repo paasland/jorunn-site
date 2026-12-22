@@ -5,16 +5,16 @@ const topbar = document.getElementById("topbar");
 
 // Rute -> sidemodul. Hver modul eksporterer render(container) og kan returnere en cleanup-funksjon.
 const routes = {
-  "": () => import("./pages/home.js?v=9"),
-  "tidslinje": () => import("./pages/timeline.js?v=9"),
-  "tictactoe": () => import("./pages/tictactoe.js?v=9"),
-  "kabal": () => import("./pages/solitaire.js?v=9"),
+  "": () => import("./pages/home.js?v=10"),
+  "tidslinje": () => import("./pages/timeline.js?v=10"),
+  "tictactoe": () => import("./pages/tictactoe.js?v=10"),
+  "kabal": () => import("./pages/solitaire.js?v=10"),
   // billedlotto, puslespill og quiz vises som "kommer snart" til de åpnes i admin.html.
-  "billedlotto": () => import("./pages/lotto.js?v=9"),
-  "puslespill": () => import("./pages/puzzle.js?v=9"),
-  "quiz": () => import("./pages/quiz.js?v=9"),
-  "album": () => import("./pages/album.js?v=9"),
-  "admin": () => import("./pages/admin.js?v=9"),
+  "billedlotto": () => import("./pages/lotto.js?v=10"),
+  "puslespill": () => import("./pages/puzzle.js?v=10"),
+  "quiz": () => import("./pages/quiz.js?v=10"),
+  "album": () => import("./pages/album.js?v=10"),
+  "admin": () => import("./pages/admin.js?v=10"),
 };
 
 // Admin ser antall ventende forespørsler som et tall på "Admin"-lenken.

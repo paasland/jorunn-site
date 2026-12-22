@@ -194,9 +194,10 @@ img.photo.free.quiz-photo { width: auto; max-width: 100%; max-height: 42vh; max-
 @keyframes help-flash { 50% { background: #f2b600; color: #111; transform: scale(1.04); } }
 
 /* High-score */
-.scores { max-width: 420px; margin: 16px auto; }
+.scores { max-width: 520px; margin: 16px auto; }
 .scores h2 { margin-top: 0; text-align: center; }
-.scores ol { margin: 0; padding-left: 1.6em; }
-.scores li { padding: 4px 0; }
-.scores li span { display: inline-block; min-width: 8em; }
-.scores li.me { font-weight: bold; color: var(--accent, inherit); }
+.scroll-x { overflow-x: auto; }
+.scores table { width: 100%; border-collapse: collapse; font-size: .95rem; white-space: nowrap; }
+.scores th, .scores td { padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+.scores th { color: var(--muted); font-weight: 600; }
+.scores tr.me { font-weight: bold; color: var(--accent); }

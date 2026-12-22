@@ -20,7 +20,7 @@ export async function render(el) {
   const newBtn = Object.assign(document.createElement("button"), { textContent: "Nytt spill" });
   controls.append(undoBtn, newBtn);
   el.append(status, boardEl, controls);
-  const hs = scoreboard(el, { fmt: (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, unit: " min" });
+  const hs = scoreboard(el, { sort: "time", movesLabel: "Trekk" });
   hs.show("kabal");
   let startedAt = Date.now(), reported = false;
 
@@ -245,7 +245,7 @@ export async function render(el) {
     status.textContent = won ? "Gratulerer, du klarte det! 🎉" : "";
     if (won && !reported) {
       reported = true;
-      submitScore("kabal", Math.round((Date.now() - startedAt) / 1000), "asc").then(() => hs.refresh());
+      submitScore("kabal", undo.length, Math.round((Date.now() - startedAt) / 1000), "time").then(() => hs.refresh());
     }
   }
 

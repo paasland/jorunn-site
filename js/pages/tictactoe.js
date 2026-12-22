@@ -87,16 +87,16 @@ export async function render(el) {
   };
   controls.append(level, again);
   el.append(status, boardEl, controls, help);
-  const hs = scoreboard(el, { dir: "desc", unit: " seiere" });
+  const hs = scoreboard(el, { movesLabel: "Trekk" });
   const boardId = () => `tictactoe-${level.value}`;
   level.onchange = () => hs.show(boardId());
 
-  let board, over, busy, selected, faces, timer;
+  let board, over, busy, selected, faces, timer, myMoves, t0;
 
   const start = async () => {
     clearTimeout(timer);
     board = Array(9).fill(null);
-    over = false; busy = false; selected = null;
+    over = false; busy = false; selected = null; myMoves = 0; t0 = Date.now();
     const me = selfs[0]; // alltid Jorunns eget ansiktsbilde
     const opp = opps[Math.floor(Math.random() * opps.length)];
     faces = { X: await thumbUrl(me.id), O: await thumbUrl(opp.id) };
@@ -166,7 +166,7 @@ export async function render(el) {
     over = true;
     status.textContent = w.who === "X" ? "Du vant! 🎉" : "Datamaskinen vant";
     draw(w);
-    if (w.who === "X") { submitScore(boardId(), 1, "desc", "add").then(() => hs.refresh()); confetti({ count: 260 }); setTimeout(() => confetti({ count: 160 }), 700); }
+    if (w.who === "X") { submitScore(boardId(), myMoves, Math.round((Date.now() - t0) / 1000)).then(() => hs.refresh()); confetti({ count: 260 }); setTimeout(() => confetti({ count: 160 }), 700); }
     return true;
   }
 
@@ -187,6 +187,7 @@ export async function render(el) {
     }
     if (!move) return;
     board = apply(board, move, "X");
+    myMoves++;
     selected = null;
     draw();
     if (finish()) return;

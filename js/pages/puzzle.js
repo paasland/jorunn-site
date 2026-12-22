@@ -24,7 +24,7 @@ export async function render(el) {
   };
   controls.append(dim, peek, again);
   el.append(status, wrap, controls);
-  const hs = scoreboard(el, { unit: " trekk" });
+  const hs = scoreboard(el, { movesLabel: "Trekk" });
 
   async function start() {
     const n = +dim.value;
@@ -42,6 +42,7 @@ export async function render(el) {
       last = empty; empty = t;
     }
     let moves = 0, done = false;
+    const t0 = Date.now();
     board.style.setProperty("--n", n);
     prev.style.backgroundImage = `url("${url}")`;
     status.textContent = "Trekk: 0";
@@ -58,7 +59,7 @@ export async function render(el) {
           if (done || !nb(empty).includes(pos)) return;
           [tiles[empty], tiles[pos]] = [tiles[pos], tiles[empty]];
           empty = pos; moves++;
-          if (tiles.every((x, i) => x === i)) { done = true; status.textContent = `Ferdig på ${moves} trekk! 🎉`; confetti(); submitScore(`puslespill-${n}`, moves, "asc").then(() => hs.refresh()); }
+          if (tiles.every((x, i) => x === i)) { done = true; status.textContent = `Ferdig på ${moves} trekk! 🎉`; confetti(); submitScore(`puslespill-${n}`, moves, Math.round((Date.now() - t0) / 1000)).then(() => hs.refresh()); }
           else status.textContent = `Trekk: ${moves}`;
           draw();
         };

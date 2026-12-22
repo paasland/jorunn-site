@@ -33,7 +33,7 @@ export async function render(el) {
   const again = Object.assign(document.createElement("button"), { textContent: "Nytt spill" });
   controls.append(size, again);
   el.append(status, grid, controls);
-  const hs = scoreboard(el, { unit: " trekk" });
+  const hs = scoreboard(el, { movesLabel: "Trekk" });
   const boardId = () => `billedlotto-${Math.min(+size.value, imgs.length)}`;
 
   let timer;
@@ -44,6 +44,7 @@ export async function render(el) {
     const urls = await Promise.all(picks.map((p) => thumbUrl(p.id)));
     const cards = shuffle(urls.flatMap((u, k) => [{ k, u }, { k, u }]));
     let first = null, lock = false, moves = 0, found = 0;
+    const t0 = Date.now();
     status.textContent = "Trekk: 0";
     hs.show(boardId());
     grid.replaceChildren(...cards.map((c) => {
@@ -64,7 +65,7 @@ export async function render(el) {
             status.textContent = `Ferdig på ${moves} trekk! ${cheer}`;
             confetti();
             const id = boardId();
-            submitScore(id, moves, "asc").then(() => id === boardId() && hs.refresh());
+            submitScore(id, moves, Math.round((Date.now() - t0) / 1000)).then(() => id === boardId() && hs.refresh());
           }
         } else {
           lock = true;
